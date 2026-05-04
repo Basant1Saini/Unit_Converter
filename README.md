@@ -4,21 +4,22 @@ A full-stack unit conversion web app built with the MERN stack (MongoDB, Express
 
 ## Tech Stack
 
-| Layer     | Technology          | Version  |
-|-----------|---------------------|----------|
-| Frontend  | React + Vite        | React 18 |
-| Backend   | Node.js + Express   | Node 18+ |
-| Database  | MongoDB + Mongoose  | v7+      |
-| Dev Tools | Nodemon, ESLint     | –        |
+| Layer     | Technology        | Version  |
+|-----------|-------------------|----------|
+| Frontend  | React + Vite      | React 18 |
+| Backend   | Node.js + Express | Node 18+ |
+| Database  | MongoDB + Mongoose| v8+      |
+| Dev Tools | Nodemon           | v3+      |
 
 ## Features
 
 - Convert units across 5 categories: Length, Weight, Temperature, Volume, Speed
-- Real-time conversion on input change
+- Real-time conversion with 400ms debounce on input change
 - Conversion history saved to MongoDB with timestamps
 - Delete individual history entries
-- Responsive UI built with React
+- Responsive UI with clean table-based history view
 - RESTful API with input validation and error handling
+- Vite proxy configured — no hardcoded API URLs in frontend
 
 ## Supported Units
 
@@ -34,22 +35,26 @@ A full-stack unit conversion web app built with the MERN stack (MongoDB, Express
 
 ```
 Unit_Converter/
-├── client/                  # React frontend (Vite)
-│   ├── public/
+├── client/                    # React frontend (Vite)
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── package.json
 │   └── src/
 │       ├── components/
-│       │   ├── Converter.jsx
-│       │   └── History.jsx
+│       │   ├── Converter.jsx  # Conversion form with real-time results
+│       │   └── History.jsx    # History table with delete
 │       ├── App.jsx
-│       └── main.jsx
-├── server/                  # Node/Express backend
+│       ├── main.jsx
+│       └── index.css
+├── server/                    # Node/Express backend
 │   ├── models/
-│   │   └── Conversion.js    # Mongoose schema
+│   │   └── Conversion.js      # Mongoose schema
 │   ├── routes/
-│   │   └── convert.js       # API routes
-│   └── index.js             # Entry point
-├── .env
-└── package.json
+│   │   └── convert.js         # API routes + conversion logic
+│   ├── .env                   # Environment variables
+│   ├── index.js               # Entry point
+│   └── package.json
+└── README.md
 ```
 
 ## Prerequisites
@@ -63,20 +68,20 @@ Unit_Converter/
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/your-username/unit-converter.git
-cd unit-converter
+git clone https://github.com/Basant1Saini/Unit_Converter.git
+cd Unit_Converter
 ```
 
 ### 2. Setup environment variables
 
-Create a `.env` file in the `server/` directory:
+The `server/.env` file is pre-configured for local MongoDB:
 
 ```env
 PORT=5000
 MONGO_URI=mongodb://localhost:27017/unit_converter
 ```
 
-For MongoDB Atlas, replace `MONGO_URI` with your connection string:
+For MongoDB Atlas, replace `MONGO_URI`:
 
 ```env
 MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/unit_converter
@@ -107,15 +112,15 @@ npm run dev
 
 ## API Endpoints
 
-| Method | Endpoint         | Description              |
-|--------|------------------|--------------------------|
-| POST   | /api/convert     | Perform a conversion     |
-| GET    | /api/history     | Get all conversion history |
-| DELETE | /api/history/:id | Delete a history entry   |
+| Method | Endpoint         | Description               |
+|--------|------------------|---------------------------|
+| POST   | /api/convert     | Perform a conversion      |
+| GET    | /api/history     | Get last 50 conversions   |
+| DELETE | /api/history/:id | Delete a history entry    |
 
 ### POST /api/convert
 
-Request body:
+Request:
 ```json
 {
   "category": "Length",
@@ -128,7 +133,7 @@ Request body:
 Response:
 ```json
 {
-  "result": 6.2137,
+  "result": 6.213712,
   "id": "64f1a2b3c4d5e6f7a8b9c0d1"
 }
 ```
@@ -144,7 +149,7 @@ Response:
     "fromUnit": "km",
     "toUnit": "mile",
     "value": 10,
-    "result": 6.2137,
+    "result": 6.213712,
     "createdAt": "2024-01-15T10:30:00.000Z"
   }
 ]
@@ -154,37 +159,38 @@ Response:
 
 ### Backend (`server/package.json`)
 
-| Package  | Purpose                  |
-|----------|--------------------------|
-| express  | HTTP server & routing    |
-| mongoose | MongoDB ODM              |
-| dotenv   | Environment variables    |
-| cors     | Cross-origin requests    |
-| nodemon  | Auto-restart on changes  |
+| Package  | Purpose                 |
+|----------|-------------------------|
+| express  | HTTP server & routing   |
+| mongoose | MongoDB ODM             |
+| dotenv   | Environment variables   |
+| cors     | Cross-origin requests   |
+| nodemon  | Auto-restart on changes |
 
 ### Frontend (`client/package.json`)
 
-| Package | Purpose                  |
-|---------|--------------------------|
-| react   | UI library               |
-| axios   | HTTP requests to API     |
-| vite    | Dev server & bundler     |
+| Package              | Purpose                  |
+|----------------------|--------------------------|
+| react                | UI library               |
+| axios                | HTTP requests to API     |
+| vite                 | Dev server & bundler     |
+| @vitejs/plugin-react | React support for Vite   |
 
 ## Scripts
 
-| Location | Command         | Description           |
-|----------|-----------------|-----------------------|
-| server/  | `npm run dev`   | Start with nodemon    |
-| server/  | `npm start`     | Start without nodemon |
-| client/  | `npm run dev`   | Start Vite dev server |
-| client/  | `npm run build` | Production build      |
+| Location | Command           | Description              |
+|----------|-------------------|--------------------------|
+| server/  | `npm run dev`     | Start with nodemon       |
+| server/  | `npm start`       | Start without nodemon    |
+| client/  | `npm run dev`     | Start Vite dev server    |
+| client/  | `npm run build`   | Production build         |
 | client/  | `npm run preview` | Preview production build |
 
 ## Troubleshooting
 
-- **MongoDB connection error** – Ensure MongoDB is running locally (`mongod`) or your Atlas URI is correct in `.env`
-- **CORS error** – Confirm the backend has `cors` middleware enabled and the frontend proxy is set in `vite.config.js`
-- **Port conflict** – Change `PORT` in `.env` and update the frontend API base URL accordingly
+- **MongoDB connection error** – Ensure MongoDB is running locally (`mongod`) or your Atlas URI is correct in `server/.env`
+- **CORS error** – Backend has `cors` middleware enabled; frontend uses Vite proxy (`/api` → `http://localhost:5000`)
+- **Port conflict** – Change `PORT` in `server/.env`; Vite proxy in `client/vite.config.js` will need updating too
 
 ## License
 
